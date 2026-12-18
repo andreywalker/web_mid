@@ -1,0 +1,11 @@
+.env
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/instance/
+.pytest_cache/
+# Angular
+node_modules/
+dist/
+.angular/
