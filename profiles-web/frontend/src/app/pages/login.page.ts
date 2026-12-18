@@ -5,18 +5,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { finalize } from 'rxjs';
 import { AuthService } from '../core/api/auth.service';
 import { NotifyService } from '../core/notify.service';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule,
-            MatProgressBarModule],
+  imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   template: `
     <mat-card class="auth-card" appearance="outlined">
-      @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
       <mat-card-header><mat-card-title>Sign in</mat-card-title></mat-card-header>
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="submit()" class="stack">

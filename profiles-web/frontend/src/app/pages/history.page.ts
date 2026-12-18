@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { HistoryService } from '../core/api/history.service';
@@ -16,9 +15,8 @@ const PAGE_SIZE = 20;
 /** Changes of the last 30 days from the web and from phones. Page number is in the URL (?page=). */
 @Component({
   selector: 'app-history-page',
-  imports: [DatePipe, RouterLink, MatCardModule, MatIconModule, MatPaginatorModule, MatProgressBarModule, MatTooltipModule],
+  imports: [DatePipe, RouterLink, MatCardModule, MatIconModule, MatPaginatorModule, MatTooltipModule],
   template: `
-    @if (loading()) { <mat-progress-bar mode="indeterminate" class="top-progress" /> }
     <section class="page narrow">
       <h1>History</h1>
       <p class="muted">Last 30 days, from all devices</p>

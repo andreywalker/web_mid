@@ -8,7 +8,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { filter, finalize, forkJoin, of, switchMap } from 'rxjs';
 import { FieldsService } from '../core/api/fields.service';
@@ -27,9 +26,8 @@ const NEW_GROUP = '__new__';
 @Component({
   selector: 'app-person-edit-page',
   imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatDatepickerModule, MatFormFieldModule,
-            MatIconModule, MatInputModule, MatProgressBarModule, MatSelectModule, Avatar],
+            MatIconModule, MatInputModule, MatSelectModule, Avatar],
   template: `
-    @if (loading() || saving()) { <mat-progress-bar mode="indeterminate" class="top-progress" /> }
     <section class="page narrow">
       <div class="toolbar-row">
         <a mat-icon-button [routerLink]="id() ? ['/people', id()] : '/people'"><mat-icon>close</mat-icon></a>

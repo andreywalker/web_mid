@@ -8,7 +8,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { catchError, filter, of, switchMap, tap } from 'rxjs';
 import { PersonsService } from '../core/api/persons.service';
@@ -29,10 +28,9 @@ interface Contact {
 /** One person: main info, how you met, contacts with quick actions, custom fields, sharing. */
 @Component({
   selector: 'app-person-view-page',
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatChipsModule, MatIconModule, MatProgressBarModule,
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatChipsModule, MatIconModule,
             MatTooltipModule, Avatar, CustomValuePipe],
   template: `
-    @if (loading()) { <mat-progress-bar mode="indeterminate" class="top-progress" /> }
     <section class="page narrow">
       <div class="toolbar-row">
         <a mat-icon-button routerLink="/people" matTooltip="Back"><mat-icon>arrow_back</mat-icon></a>

@@ -3,7 +3,6 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { finalize } from 'rxjs';
 import { PersonsService } from '../core/api/persons.service';
 import { daysLabel } from '../core/dates';
@@ -13,9 +12,8 @@ import { Avatar } from '../shared/avatar';
 /** Birthdays in the next 30 days (the web version of the phone's reminders). */
 @Component({
   selector: 'app-upcoming-page',
-  imports: [DatePipe, RouterLink, MatChipsModule, MatIconModule, MatProgressBarModule, Avatar],
+  imports: [DatePipe, RouterLink, MatChipsModule, MatIconModule, Avatar],
   template: `
-    @if (loading()) { <mat-progress-bar mode="indeterminate" class="top-progress" /> }
     <section class="page narrow">
       <h1>Birthdays</h1>
       <p class="muted">Next 30 days</p>

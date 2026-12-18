@@ -1,22 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
-import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { catchError, filter, map, of, switchMap, tap } from 'rxjs';
 import { GroupsService } from '../core/api/groups.service';
 import { PersonsService } from '../core/api/persons.service';
 import { daysLabel } from '../core/dates';
 import { Group, Page, Person } from '../core/models';
 import { NotifyService } from '../core/notify.service';
 import { Avatar } from '../shared/avatar';
+import { askName } from '../shared/name-dialog';
 
 export const SORTS = [
   { value: 'name', label: 'Name A–Z' },
@@ -28,42 +27,42 @@ export const SORTS = [
 ];
 const PAGE_SIZES = [10, 20, 50];
 
-/** Main screen: search, group tabs, sorting and pages. Everything is kept in the URL
- *  (?group=&q=&sort=&page=&size=), so a reload or a shared link shows the same list. */
+/** Main screen: group tabs (+ to add a group), sorting and pages; search is in the top bar.
+ *  Everything is kept in the URL (?group=&q=&sort=&page=&size=), so a reload shows the same list. */
 @Component({
   selector: 'app-people-page',
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule,
-            MatPaginatorModule, MatProgressBarModule, MatSelectModule, MatTabsModule, Avatar],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatMenuModule, MatPaginatorModule,
+            MatTabsModule, MatTooltipModule, Avatar],
   template: `
-    @if (loading()) { <mat-progress-bar mode="indeterminate" class="top-progress" /> }
     <section class="page">
-      <div class="toolbar-row">
-        <mat-form-field class="grow" subscriptSizing="dynamic">
-          <mat-icon matPrefix>search</mat-icon>
-          <mat-label>Search</mat-label>
-          <input matInput [formControl]="search" />
-          @if (search.value) {
-            <button matSuffix mat-icon-button (click)="search.setValue('')"><mat-icon>close</mat-icon></button>
+      <div class="tabs-row">
+        <nav mat-tab-nav-bar [tabPanel]="panel" mat-stretch-tabs="false" class="group-tabs">
+          <a mat-tab-link [active]="!query().group" (click)="go({ group: null, page: null })">All</a>
+          @for (g of groups(); track g.id) {
+            <a mat-tab-link [active]="query().group === g.id" (click)="go({ group: g.id, page: null })">
+              {{ g.name }}&nbsp;<span class="tab-count">{{ g.person_count }}</span>
+            </a>
           }
-        </mat-form-field>
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label>Sort</mat-label>
-          <mat-select [value]="query().sort" (selectionChange)="go({ sort: $event.value === 'name' ? null : $event.value, page: null })">
-            @for (s of sorts; track s.value) { <mat-option [value]="s.value">{{ s.label }}</mat-option> }
-          </mat-select>
-        </mat-form-field>
+          <a mat-tab-link [active]="false" (click)="addGroup()" matTooltip="New group" aria-label="New group">
+            <mat-icon>add</mat-icon>
+          </a>
+        </nav>
+        <button mat-icon-button [matMenuTriggerFor]="sortMenu" [matTooltip]="'Sort: ' + sortLabel()">
+          <mat-icon>sort</mat-icon>
+        </button>
+        <mat-menu #sortMenu="matMenu">
+          @for (s of sorts; track s.value) {
+            <button mat-menu-item (click)="go({ sort: s.value === 'name' ? null : s.value, page: null })">
+              <mat-icon>{{ query().sort === s.value ? 'check' : '' }}</mat-icon>{{ s.label }}
+            </button>
+          }
+        </mat-menu>
       </div>
 
-      <nav mat-tab-nav-bar [tabPanel]="panel" mat-stretch-tabs="false" class="group-tabs">
-        <a mat-tab-link [active]="!query().group" (click)="go({ group: null, page: null })">All</a>
-        @for (g of groups(); track g.id) {
-          <a mat-tab-link [active]="query().group === g.id" (click)="go({ group: g.id, page: null })">
-            {{ g.name }}&nbsp;<span class="muted">{{ g.person_count }}</span>
-          </a>
-        }
-      </nav>
-
       <mat-tab-nav-panel #panel>
+        @if (query().q) {
+          <p class="muted small search-note">Results for "{{ query().q }}"</p>
+        }
         @if (error()) { <p class="error">{{ error() }}</p> }
         @if (result(); as r) {
           @if (r.total === 0) {
@@ -103,6 +102,7 @@ export class PeoplePage {
   private router = inject(Router);
   private persons = inject(PersonsService);
   private groupsApi = inject(GroupsService);
+  private dialog = inject(MatDialog);
   private notify = inject(NotifyService);
 
   sorts = SORTS;
@@ -128,7 +128,7 @@ export class PeoplePage {
     { requireSync: true },
   );
 
-  search = new FormControl(this.query().q, { nonNullable: true });
+  sortLabel = computed(() => SORTS.find((s) => s.value === this.query().sort)!.label);
 
   emptyText = computed(() => {
     const q = this.query();
@@ -138,10 +138,7 @@ export class PeoplePage {
   });
 
   constructor() {
-    this.groupsApi.list().subscribe({
-      next: (g) => this.groups.set(g),
-      error: (e: Error) => this.notify.error(e.message),
-    });
+    this.loadGroups();
 
     // reload the list every time the URL changes
     this.route.queryParamMap
@@ -163,11 +160,27 @@ export class PeoplePage {
         this.result.set(r);
         this.loading.set(false);
       });
+  }
 
-    // typing in the search box updates the URL (after a short pause)
-    this.search.valueChanges
-      .pipe(debounceTime(350), map((v) => v.trim()), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((q) => this.go({ q: q || null, page: null }));
+  private loadGroups(): void {
+    this.groupsApi.list().subscribe({
+      next: (g) => this.groups.set(g),
+      error: (e: Error) => this.notify.error(e.message),
+    });
+  }
+
+  /** The "+" tab: create a group and open it, like in the phone app. */
+  addGroup(): void {
+    askName(this.dialog, { title: 'New group', label: 'Name' })
+      .pipe(filter(Boolean), switchMap((r) => this.groupsApi.create(r.name)))
+      .subscribe({
+        next: (g) => {
+          this.notify.ok('Group created');
+          this.loadGroups();
+          this.go({ group: g.id, page: null });
+        },
+        error: (e: Error) => this.notify.error(e.message),
+      });
   }
 
   /** Changes some URL parameters (null removes one). */

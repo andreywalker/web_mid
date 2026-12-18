@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
   imports: [RouterLink, MatButtonModule, MatCardModule, MatIconModule],
   template: `
     <section class="page hero">
-      <mat-icon class="hero-icon">contacts</mat-icon>
+      <img class="hero-logo" src="logo.svg" alt="" width="96" height="96" />
       <h1>Profiles <span class="muted">· Досье</span></h1>
       <p class="lead">Birthdays, wishlists and details about the people you know. In one place.</p>
       <div class="actions">

@@ -6,7 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN useradd --create-home appuser && mkdir -p /data/photos && chown -R appuser /data
+RUN useradd --create-home appuser && mkdir -p /data/photos /app/instance && chown -R appuser /data /app/instance
 USER appuser
 
 EXPOSE 8000

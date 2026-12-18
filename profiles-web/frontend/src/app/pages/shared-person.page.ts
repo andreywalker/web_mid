@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../core/api/auth.service';
 import { PublicService } from '../core/api/public.service';
@@ -16,9 +15,8 @@ import { CustomValuePipe } from '../shared/custom-value.pipe';
 /** Public, read-only card from a share link. Works for guests. */
 @Component({
   selector: 'app-shared-person-page',
-  imports: [RouterLink, MatCardModule, MatButtonModule, MatChipsModule, MatProgressBarModule, Avatar, CustomValuePipe],
+  imports: [RouterLink, MatCardModule, MatButtonModule, MatChipsModule, Avatar, CustomValuePipe],
   template: `
-    @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
     <section class="page narrow">
       @if (error()) {
         <div class="empty"><h2>{{ error() }}</h2><a mat-flat-button routerLink="/">Home</a></div>
