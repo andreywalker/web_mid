@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Profiles Web API",
-    "description": "Run top to bottom. Register makes a new account each run; ids and the token are saved automatically.",
+    "description": "",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

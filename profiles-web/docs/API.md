@@ -2,7 +2,7 @@
 
 Base URL: `http://localhost:8080` (through nginx) · JSON · every error is `{"error": "..."}`
 
-**Auth:** endpoints marked 🔒 need `Authorization: Bearer <token>`. The token comes from register or login. Users see only their own data; another user's id answers `404`.
+**Auth:** endpoints marked locked need `Authorization: Bearer <token>`. The token comes from register or login. Users see only their own data; another user's id answers `404`.
 
 ## Data types
 
@@ -59,18 +59,18 @@ Base URL: `http://localhost:8080` (through nginx) · JSON · every error is `{"e
     ```json
     { "email": "anna@example.com", "password": "secret123" }
     ```
-- 🔒 `POST /api/auth/logout`: end this session → `200`
-- 🔒 `GET /api/auth/me`: `{ user, backup: { revision, updated_at, persons, groups, fields } }`
-- 🔒 `PATCH /api/auth/me`: change the name → `200 { user }`
+- locked `POST /api/auth/logout`: end this session → `200`
+- locked `GET /api/auth/me`: `{ user, backup: { revision, updated_at, persons, groups, fields } }`
+- locked `PATCH /api/auth/me`: change the name → `200 { user }`
     ```json
     { "display_name": "Anna K" }
     ```
-- 🔒 `POST /api/auth/change-password`: other sessions are signed out → `200`. Errors: `400` wrong current password
+- locked `POST /api/auth/change-password`: other sessions are signed out → `200`. Errors: `400` wrong current password
     ```json
     { "old_password": "secret123", "new_password": "newsecret1" }
     ```
 
-## Persons 🔒
+## Persons locked
 - `GET /api/persons`: a Page of persons
     - `search`: text in first name, surname, nickname or subtitle
     - `group_id`: one group ("No group" also returns people without a group)
@@ -94,19 +94,19 @@ Base URL: `http://localhost:8080` (through nginx) · JSON · every error is `{"e
 - `POST /api/persons/{id}/share`: public link → `201 { token }` (or `200` if it already exists)
 - `DELETE /api/persons/{id}/share`: stop sharing → `204`
 
-## Groups 🔒
+## Groups locked
 - `GET /api/groups`: all groups, "No group" last
 - `POST /api/groups`: `{ "name": "Friends" }` → `201`. Errors: `400`, `409` name taken
 - `PATCH /api/groups/{id}`: `{ "name": "Close friends" }` → `200`. Errors: `400` "No group", `404`, `409`
 - `DELETE /api/groups/{id}`: → `204`; its people move to "No group". Errors: `400` "No group", `404`
 
-## Custom fields 🔒
+## Custom fields locked
 - `GET /api/fields`: all fields, Facts last
 - `POST /api/fields`: `{ "name": "Shoe size", "type": "NUMBER" }` → `201`. Errors: `400` bad type, `409`
 - `PATCH /api/fields/{id}`: `{ "name"?, "type"? }` → `200`. Errors: `400`, `404`, `409`
 - `DELETE /api/fields/{id}`: → `204`; its values are removed. Errors: `400` Facts, `404`
 
-## History 🔒
+## History locked
 - `GET /api/history?page=1&page_size=20`: changes of the last 30 days from the web and phones, newest first
     - item: `{ id, source: "web" | "phone", time, changes: [{ kind, id, action: "created" | "edited" | "deleted", label }] }`
 
@@ -114,12 +114,12 @@ Base URL: `http://localhost:8080` (through nginx) · JSON · every error is `{"e
 - `GET /api/public/shared/{token}`: a shared card: name, birthday (`MM-DD`), age, days until birthday, subtitle, custom fields, owner. No contacts. Errors: `404`
 - `GET /api/public/shared/{token}/photo`: its photo (JPEG). Errors: `404`
 
-## Photos 🔒 (web and phone)
+## Photos locked (web and phone)
 - `PUT /api/photos/{sha256}`: body = JPEG bytes (max 1 MB); the sha256 of the bytes must equal the URL → `201`. Errors: `400`, `413`
 - `GET /api/photos/{sha256}`: the JPEG. Errors: `404`
 - `POST /api/photos/missing`: `{ "hashes": [...] }` → `{ "missing": [...] }`
 
-## Phone sync 🔒 (Android app)
+## Phone sync locked (Android app)
 - `GET /api/health` (public): `{ "status": "ok" }`
 - `GET /api/sync/status`: `{ revision, updated_at }`
 - `POST /api/sync/push`: send change blocks → `{ revision, updated_at, accepted }`
